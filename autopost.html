@@ -188,7 +188,7 @@ function render(){
 function runRow(r){
   const t = new Date(r.created_at), ago = Math.max(0, Math.round((Date.now() - t) / 60000));
   const st = r.status !== "completed" ? `<span class="pill p-run"><span class="spin"></span>${r.status === "queued" ? "대기 중" : "만드는 중"}</span>`
-    : r.conclusion === "success" ? `<span class="pill p-ok">완료</span>` : r.conclusion === "cancelled" ? `<span class="pill p-wait">취소</span>` : `<span class="pill p-bad">실패</span>`;
+    : r.conclusion === "success" ? `<span class="pill p-ok">완료</span>` : r.conclusion === "cancelled" ? `<span class="pill p-wait" title="같은 시간에 실행이 겹쳐 뒤의 실행만 남기고 자동으로 멈춘 것 — 문제 아님">겹쳐서 생략</span>` : `<span class="pill p-bad">실패</span>`;
   const what = r.event === "schedule" ? "자동 실행" : "직접 실행";
   return `<div class="run">${st}<span>${what} · ${ago < 60 ? ago + "분 전" : t.toLocaleString("ko-KR", {month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</span>
     ${safeUrl(r.url) ? `<a class="meta" style="margin-left:auto" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">기록 보기 ↗</a>` : ""}</div>`;
