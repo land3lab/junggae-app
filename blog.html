@@ -301,8 +301,9 @@ textarea{min-height:64px;resize:vertical}
 <section class="card hide" id="pubCard">
   <h2><span class="n">8</span>네이버 블로그에 올리기</h2>
   <div class="row">
+    <button class="btn sm pri" id="cpNaver">🚀 네이버 자동 올리기</button>
     <button class="btn sm" id="cpTitle">① 제목 복사</button>
-    <button class="btn sm pri" id="cpRich">② 본문 복사 (서식 포함)</button>
+    <button class="btn sm" id="cpRich">② 본문 복사 (사진·서식 포함)</button>
     <button class="btn sm" id="cpPlain">본문 복사 (글자만)</button>
     <button class="btn sm" id="cpTags">③ 태그 복사</button>
     <button class="btn sm" id="dlPhotos">④ 사진·카드 내려받기</button>
@@ -935,10 +936,16 @@ function blocked(){const r=runChecks();if(r&&r.red){toast('빨간 검사 항목�
 $('#cpTitle').onclick=()=>copy(st.out.title,'제목을 복사했어요');
 $('#cpTags').onclick=()=>copy(st.out.tags.map(t=>'#'+t).join(' '),'태그를 복사했어요 — 태그 칸에 붙여넣으세요');
 $('#cpPlain').onclick=()=>{if(blocked())return;copy(plainText(st.out),'본문(글자만)을 복사했어요')};
-$('#cpRich').onclick=async()=>{if(blocked())return;const html=toHtml(st.out,true),txt=plainText(st.out);
-  try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);toast('서식 포함 본문을 복사했어요 — 네이버 본문에 붙여넣으세요');return}}catch(e){}
-  const d=$('#richTmp');d.innerHTML=html;const r=document.createRange();r.selectNodeContents(d);const s=getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(e){}s.removeAllRanges();d.innerHTML='';
-  if(ok)toast('서식 포함 본문을 복사했어요');else copy(txt,'서식 복사가 막혀 글자만 복사했어요')};
+$('#cpRich').onclick=async()=>{if(blocked())return;toast('사진·서식 준비 중…');const html=await naverHtml(st.out),txt=plainText(st.out);
+  toast(await richCopy(html,txt)?'사진·서식 포함 본문을 복사했어요 — 네이버 본문에 붙여넣으세요':'복사가 막혔어요')};
+/* 🚀 네이버 자동 올리기: 복사(사진·서식) + 자동입력 스크립트에 제목·태그 전달 + 글쓰기 열기 */
+$('#cpNaver').onclick=async()=>{if(blocked())return;toast('사진·서식 준비 중…');const o=st.out;
+  const data={title:o.title,tags:o.tags,text:plainText(o),html:''};
+  const html=await naverHtml(o);const ok=await richCopy(html,plainText(o),{title:o.title,tags:o.tags});
+  if(document.documentElement.dataset.land3us)window.dispatchEvent(new CustomEvent('land3-naver',{detail:JSON.stringify(data)}));
+  toast(ok?(document.documentElement.dataset.land3us?'네이버 창에서 Ctrl+V 한 번 → 제목·태그·대표사진·발행은 자동':'복사 완료 → 네이버 본문 칸에 Ctrl+V'):'복사가 막혔어요');
+  setTimeout(()=>window.open($('#openWrite').href,'_blank','noopener'),300)};
+
 function slug(){return(st.kw||'blog').replace(/[^\w가-힣]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'blog'}
 async function finalPhotos(){const out=[];const wm=cfg.wm!==false&&office.name;
   for(let n=0;n<photos.length;n++){let b=photos[n].blob;
